@@ -40,18 +40,21 @@ module FSM (
 	output reg [15:0] performance_counter;
 	
 	wire [3:0] instr; // holds the lower 4 bits of IR
-	reg [3:0]	state;
+	reg [4:0]	state;
 	reg	PCwrite, AddrSel, MemRead, MemWrite, IRload, R1Sel, R2Sel, MDRload;
 	reg	R1Ld, R2Ld, ALU1, ALUOutWrite, RFWrite, RegIn, FlagWrite;
 	reg	[2:0] ALU2, ALUop;
 	reg VRFWrite, X1Load, X2Load, T0Ld, T1Ld, T2Ld, T3Ld, VoutSel;
 	reg [2:0] MemIn;
+	reg [1:0] vec_index;
 	
 	// state constants (note: asn = add/sub/nand, asnsh = add/sub/nand/shift)
-	parameter [3:0] reset_s = 0, c1 = 1, c2 = 2, c3_asn = 3,
+	parameter [4:0] reset_s = 0, c1 = 1, c2 = 2, c3_asn = 3,
 					c4_asnsh = 4, c3_shift = 5, c3_ori = 6,
 					c4_ori = 7, c5_ori = 8, c3_load = 9, c4_load = 10,
-					c3_store = 11, c3_bpz = 12, c3_bz = 13, c3_bnz = 14;
+					c3_store = 11, c3_bpz = 12, c3_bz = 13, c3_bnz = 14,
+					c3_vload = 15, c4_vload = 16, c3_vstore = 17, c3_vadd = 18,
+					c4_vadd = 19;
 	
 	assign instr = IR[3:0];
 
@@ -62,6 +65,7 @@ module FSM (
 		if (reset) begin
 			state <= reset_s;
 			performance_counter <= 16'b0;
+			vec_index <= 2'b0;
 		end
 		else begin
 			if (!(IR == 8'b00000001 && state == c2))
@@ -80,6 +84,9 @@ module FSM (
 								else if( instr == 4'b1101 ) state <= c3_bpz;
 								else if( instr == 4'b0101 ) state <= c3_bz;
 								else if( instr == 4'b1001 ) state <= c3_bnz;
+								else if( instr == 4'b1010 ) state <= c3_vload;
+								else if( instr == 4'b1100 ) state <= c3_vstore;
+								else if( instr == 4'b1110 ) state <= c3_vadd;
 								else state <= 0;
 							end
 				c3_asn:		state <= c4_asnsh;	// cycle 3: ADD SUB NAND
@@ -94,6 +101,25 @@ module FSM (
 				c3_bpz:		state <= c1; 		// cycle 3: BPZ
 				c3_bz:		state <= c1; 		// cycle 3: BZ
 				c3_bnz:		state <= c1; 		// cycle 3: BNZ
+				c3_vload:	begin
+					if (vec_index == 3) begin
+						vec_index <= 0;
+						state <= c4_vload;
+					end
+					else
+						vec_index <= vec_index + 1;
+				end
+				c4_vload:	state <= c1;
+				c3_vstore:	begin
+					if (vec_index == 3) begin
+						vec_index <= 0;
+						state <= c1;
+					end
+					else
+						vec_index <= vec_index + 1;
+				end
+				c3_vadd:	state <= c4_vadd;
+				c4_vadd:	state <= c1;
 			endcase
 		end
 	end
@@ -181,8 +207,8 @@ module FSM (
 					FlagWrite = 0;
 					MemIn = 3'b100;
 					VRFWrite = 0;
-					X1Load = 0;
-					X2Load = 0;
+					X1Load = 1;
+					X2Load = 1;
 					VoutSel = 0;
 					T0Ld = 0;
 					T1Ld = 0;
@@ -592,6 +618,151 @@ module FSM (
 					FlagWrite = 0;
 					MemIn = 3'b100;
 					VRFWrite = 0;
+					X1Load = 0;
+					X2Load = 0;
+					VoutSel = 0;
+					T0Ld = 0;
+					T1Ld = 0;
+					T2Ld = 0;
+					T3Ld = 0;
+				end
+			c3_vload:
+				begin
+					PCwrite = 0;
+					AddrSel = 0;
+					MemRead = 1;
+					MemWrite = 0;
+					IRload = 0;
+					R1Sel = 0;
+					R2Sel = 1;
+					MDRload = 0;
+					R1Ld = 0;
+					R2Ld = 1;
+					ALU1 = 0;
+					ALU2 = 3'b000;
+					ALUop = 3'b000;
+					ALUOutWrite = 0;
+					RFWrite = 0;
+					RegIn = 0;
+					FlagWrite = 0;
+					MemIn = 3'b100;
+					VRFWrite = 0;
+					X1Load = 0;
+					X2Load = 0;
+					VoutSel = 1;
+					T0Ld = vec_index == 0;
+					T1Ld = vec_index == 1;
+					T2Ld = vec_index == 2;
+					T3Ld = vec_index == 3;
+				end
+			c4_vload:
+				begin
+					PCwrite = 0;
+					AddrSel = 0;
+					MemRead = 0;
+					MemWrite = 0;
+					IRload = 0;
+					R1Sel = 0;
+					R2Sel = 0;
+					MDRload = 0;
+					R1Ld = 0;
+					R2Ld = 0;
+					ALU1 = 0;
+					ALU2 = 3'b000;
+					ALUop = 3'b000;
+					ALUOutWrite = 0;
+					RFWrite = 0;
+					RegIn = 0;
+					FlagWrite = 0;
+					MemIn = 3'b100;
+					VRFWrite = 1;
+					X1Load = 0;
+					X2Load = 0;
+					VoutSel = 0;
+					T0Ld = 0;
+					T1Ld = 0;
+					T2Ld = 0;
+					T3Ld = 0;
+				end
+			c3_vstore:
+				begin
+					PCwrite = 0;
+					AddrSel = 0;
+					MemRead = 0;
+					MemWrite = 1;
+					IRload = 0;
+					R1Sel = 0;
+					R2Sel = 1;
+					MDRload = 0;
+					R1Ld = 0;
+					R2Ld = 1;
+					ALU1 = 0;
+					ALU2 = 3'b000;
+					ALUop = 3'b000;
+					ALUOutWrite = 0;
+					RFWrite = 0;
+					RegIn = 0;
+					FlagWrite = 0;
+					MemIn = vec_index; // 0, 1, 2, 3
+					VRFWrite = 0;
+					X1Load = 0;
+					X2Load = 0;
+					VoutSel = 0;
+					T0Ld = 0;
+					T1Ld = 0;
+					T2Ld = 0;
+					T3Ld = 0;
+				end
+			c3_vadd:
+				begin
+					PCwrite = 0;
+					AddrSel = 0;
+					MemRead = 0;
+					MemWrite = 0;
+					IRload = 0;
+					R1Sel = 0;
+					R2Sel = 0;
+					MDRload = 0;
+					R1Ld = 0;
+					R2Ld = 0;
+					ALU1 = 0;
+					ALU2 = 3'b000;
+					ALUop = 3'b000;
+					ALUOutWrite = 0;
+					RFWrite = 0;
+					RegIn = 0;
+					FlagWrite = 0;
+					MemIn = 3'b100;
+					VRFWrite = 0;
+					X1Load = 0;
+					X2Load = 0;
+					VoutSel = 0;
+					T0Ld = 1;
+					T1Ld = 1;
+					T2Ld = 1;
+					T3Ld = 1;
+				end
+			c4_vadd:
+				begin
+					PCwrite = 0;
+					AddrSel = 0;
+					MemRead = 0;
+					MemWrite = 0;
+					IRload = 0;
+					R1Sel = 0;
+					R2Sel = 0;
+					MDRload = 0;
+					R1Ld = 0;
+					R2Ld = 0;
+					ALU1 = 0;
+					ALU2 = 3'b000;
+					ALUop = 3'b000;
+					ALUOutWrite = 0;
+					RFWrite = 0;
+					RegIn = 0;
+					FlagWrite = 0;
+					MemIn = 3'b100;
+					VRFWrite = 1;
 					X1Load = 0;
 					X2Load = 0;
 					VoutSel = 0;
