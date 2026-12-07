@@ -10,6 +10,7 @@ add wave -noupdate -radix hexadecimal /multicycle_tb/DUT/HEX_display/in3
 add wave -noupdate -radix hexadecimal /multicycle_tb/DUT/performance_counter
 add wave -noupdate -radix hexadecimal /multicycle_tb/DUT/IR
 add wave -noupdate -radix hexadecimal /multicycle_tb/DUT/Control/state
+add wave -noupdate -radix hexadecimal /multicycle_tb/DUT/VRF_block/v
 
 add wave -noupdate -divider {multicycle.v inputs}
 add wave -noupdate /multicycle_tb/KEY
