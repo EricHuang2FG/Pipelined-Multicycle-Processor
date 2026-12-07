@@ -39,11 +39,11 @@ output reg [17:0] LEDR;
 
 // ------------------------- Registers/Wires for Base Processor ------------------------ //
 wire	clock, reset;
-wire	IRLoad, MDRLoad, MemRead, MemWrite, PCWrite, RegIn, AddrSel;
+wire	IRLoad, IR2Load, MDRLoad, MemRead, MemWrite, PCWrite, RegIn, AddrSel;
 wire	ALU1, ALUOutWrite, FlagWrite, R1Ld, R2Ld, R1Sel, R2Sel, RFWrite;
 wire	[7:0] R2wire, PCwire, R1wire, RFout1wire, RFout2wire, R2_in;
 wire	[7:0] ALU1wire, ALU2wire, ALUwire, ALUOut, MDRwire, MEMwire;
-wire	[7:0] IR, SE4wire, ZE5wire, ZE3wire, AddrWire, RegWire;
+wire	[7:0] IR, IR2, SE4wire, ZE5wire, ZE3wire, AddrWire, RegWire;
 wire	[7:0] reg0, reg1, reg2, reg3;
 wire	[7:0] constant;
 wire	[2:0] ALUOp, ALU2;
@@ -53,7 +53,8 @@ reg		N, Z;
 wire	[15:0] performance_counter;
 
 // registers/wires for vector extension
-wire	X1Load, X2Load, VoutSel, VRFWrite;
+wire	X1Load, X2Load, VRFWrite;
+wire	[1:0] VoutSel;
 wire	[31:0] VRFout1wire, VRFout2wire, X1wire, X2wire;
 wire	[7:0] T0_mux_out, T1_mux_out, T2_mux_out, T3_mux_out;
 wire	[7:0] T0_reg_out, T1_reg_out, T2_reg_out, T3_reg_out;
@@ -96,9 +97,9 @@ assign HEX7 = 7'b1111111;
 */
 
 FSM		Control(
-	.reset(reset),.clock(clock),.N(N),.Z(Z),.IR(IR),
+	.reset(reset),.clock(clock),.N(N),.Z(Z),.IR(IR),.IR2(IR2),
 	.PCwrite(PCWrite),.AddrSel(AddrSel),.MemRead(MemRead),.MemWrite(MemWrite),
-	.IRload(IRLoad),.R1Sel(R1Sel),.R2Sel(R2Sel),.MDRload(MDRLoad),.R1Ld(R1Ld),.R2Ld(R2Ld),
+	.IRload(IRLoad),.IR2Load(IR2Load),.R1Sel(R1Sel),.R2Sel(R2Sel),.MDRload(MDRLoad),.R1Ld(R1Ld),.R2Ld(R2Ld),
 	.ALU1(ALU1),.ALUOutWrite(ALUOutWrite),.RFWrite(RFWrite),.RegIn(RegIn),
 	.FlagWrite(FlagWrite),.ALU2(ALU2),.ALUop(ALUOp),
 	.VRFWrite(VRFWrite),.X1Load(X1Load),.X2Load(X2Load),
@@ -127,13 +128,18 @@ RF		RF_block(
 VRF VRF_block (
 	.clock(clock), .reset(reset), .VRFWrite(VRFWrite),
 	.vdataw({T0_reg_out, T1_reg_out, T2_reg_out, T3_reg_out}),
-	.vreg1(IR[7:6]), .vreg2(IR[5:4]), .vregw(IR[7:6]),
+	.vreg1(IR2[7:4]), .vreg2(IR2[3:0]), .vregw(IR2[7:4]),
 	.vdata1(VRFout1wire), .vdata2(VRFout2wire)
 );
 
 register_8bit	IR_reg(
 	.clock(clock),.aclr(reset),.enable(IRLoad),
 	.data(MEMwire),.q(IR)
+);
+
+register_8bit	IR2_reg(
+	.clock(clock),.aclr(reset),.enable(IR2Load),
+	.data(MEMwire),.q(IR2)
 );
 
 register_8bit	MDR_reg(
@@ -191,23 +197,27 @@ register_8bit	ALUOut_reg(
 	.data(ALUwire),.q(ALUOut)
 );
 
-mux2to1_8bit T0_mux (
+mux3to1_8bit T0_mux (
 	.data0x(X1wire[31:24] + X2wire[31:24]), .data1x(MEMwire),
+	.data2x(X1wire[31:24] * X2wire[31:24]),
 	.sel(VoutSel), .result(T0_mux_out)
 );
 
-mux2to1_8bit T1_mux (
+mux3to1_8bit T1_mux (
 	.data0x(X1wire[23:16] + X2wire[23:16]), .data1x(MEMwire),
+	.data2x(X1wire[23:16] * X2wire[23:16]),
 	.sel(VoutSel), .result(T1_mux_out)
 );
 
-mux2to1_8bit T2_mux (
+mux3to1_8bit T2_mux (
 	.data0x(X1wire[15:8] + X2wire[15:8]), .data1x(MEMwire),
+	.data2x(X1wire[15:8] * X2wire[15:8]),
 	.sel(VoutSel), .result(T2_mux_out)
 );
 
-mux2to1_8bit T3_mux (
+mux3to1_8bit T3_mux (
 	.data0x(X1wire[7:0] + X2wire[7:0]), .data1x(MEMwire),
+	.data2x(X1wire[7:0] * X2wire[7:0]),
 	.sel(VoutSel), .result(T3_mux_out)
 );
 
