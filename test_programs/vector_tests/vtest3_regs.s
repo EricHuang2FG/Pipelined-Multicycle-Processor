@@ -92,8 +92,19 @@
 	add	k0,k2	; k0 = 0x50
 	sub	k1,k1
 	ori	3
-	add	k0,k1	; k0 = 0x53
-	load	k3,(k0)	; k3 = mem[0x53] = 43
+	add	k1,k0	; k1 = 0x53
+	load k3,(k1)	; k3 = mem[0x53] = 43
+	sub k1,k1	; k1 = 0
+	ori 2	; k1 = 2
+	add k1,k0	; k1 = 0x52
+	load k3,(k1)	; k3 = mem[0x52]
+	sub k1,k1
+	ori 1
+	add k1,k0
+	load k3,(k1)	; k3 = mem[0x51]
+	load k3,(k0)	; k3 = mem[0x50]
+
+
 	stop
 
 	org	$40
