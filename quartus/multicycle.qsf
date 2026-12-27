@@ -872,6 +872,7 @@ set_global_assignment -name VERILOG_FILE ../ip/DataMemory.v
 set_global_assignment -name VERILOG_FILE ../rtl/RF.v
 set_global_assignment -name VERILOG_FILE ../rtl/register_8bit.v
 set_global_assignment -name VERILOG_FILE ../rtl/mux5to1_8bit.v
+set_global_assignment -name VERILOG_FILE ../rtl/mux3to1_8bit.v
 set_global_assignment -name VERILOG_FILE ../rtl/mux2to1_8bit.v
 set_global_assignment -name VERILOG_FILE ../rtl/mux2to1_2bit.v
 set_global_assignment -name VERILOG_FILE ../rtl/multicycle.v

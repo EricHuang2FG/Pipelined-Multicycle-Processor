@@ -2,6 +2,7 @@ vlib work
 
 vlog -vlog01compat -work work ../rtl/multicycle.v
 vlog -vlog01compat -work work ../rtl/mux2to1_8bit.v
+vlog -vlog01compat -work work ../rtl/mux3to1_8bit.v
 vlog -vlog01compat -work work ../rtl/mux2to1_2bit.v
 vlog -vlog01compat -work work ../rtl/mux5to1_8bit.v
 vlog -vlog01compat -work work ../rtl/memory.v
