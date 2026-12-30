@@ -7,15 +7,14 @@
 # initialize the processor
 # creates a folder called work to store compiled design (same as compile.do but w tests now)
 vlib work
-vlog -vlog01compat -work work ../rtl/multicycle.v
+vlog -vlog01compat -work work ../rtl/pipeline.v
 vlog -vlog01compat -work work ../rtl/mux2to1_8bit.v
 vlog -vlog01compat -work work ../rtl/mux2to1_2bit.v
 vlog -vlog01compat -work work ../rtl/mux5to1_8bit.v
 vlog -vlog01compat -work work ../rtl/memory.v
 vlog -vlog01compat -work work ../ip/DualMem.v
 vlog -vlog01compat -work work ../ip/DataMemory.v
-vlog -vlog01compat -work work ../rtl/register_8bit.v
-vlog -vlog01compat -work work ../rtl/register_32bit.v
+vlog -vlog01compat -work work ../rtl/register.v
 vlog -vlog01compat -work work ../rtl/ALU.v
 vlog -vlog01compat -work work ../rtl/RF.v
 vlog -vlog01compat -work work ../rtl/extend.v
