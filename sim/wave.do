@@ -1,31 +1,33 @@
 onerror {resume}
 quietly WaveActivateNextPane {} 0
-add wave -noupdate /multicycle_tb/reset
-add wave -noupdate /multicycle_tb/clock
+add wave -noupdate /pipeline_tb/reset
+add wave -noupdate /pipeline_tb/clock
 add wave -noupdate -divider {Hex Display}
-add wave -noupdate -radix hexadecimal /multicycle_tb/DUT/HEX_display/in0
-add wave -noupdate -radix hexadecimal /multicycle_tb/DUT/HEX_display/in1
-add wave -noupdate -radix hexadecimal /multicycle_tb/DUT/HEX_display/in2
-add wave -noupdate -radix hexadecimal /multicycle_tb/DUT/HEX_display/in3
-add wave -noupdate -radix hexadecimal /multicycle_tb/DUT/performance_counter
-add wave -noupdate -radix hexadecimal /multicycle_tb/DUT/IR
-add wave -noupdate -radix hexadecimal /multicycle_tb/DUT/Control/state
-add wave -noupdate -radix hexadecimal /multicycle_tb/DUT/VRF_block/v
+add wave -noupdate -radix hexadecimal /pipeline_tb/DUT/HEX_display/in0
+add wave -noupdate -radix hexadecimal /pipeline_tb/DUT/HEX_display/in1
+add wave -noupdate -radix hexadecimal /pipeline_tb/DUT/HEX_display/in2
+add wave -noupdate -radix hexadecimal /pipeline_tb/DUT/HEX_display/in3
+add wave -noupdate -radix hexadecimal /pipeline_tb/DUT/performance_counter
+add wave -noupdate -radix hexadecimal /pipeline_tb/DUT/IR1_out
+add wave -noupdate -radix hexadecimal /pipeline_tb/DUT/IR2_out
+add wave -noupdate -radix hexadecimal /pipeline_tb/DUT/IR3_out
+add wave -noupdate -radix hexadecimal /pipeline_tb/DUT/IR4_out
+add wave -noupdate -radix hexadecimal /pipeline_tb/DUT/VRF_block/v
 
-add wave -noupdate -divider {multicycle.v inputs}
-add wave -noupdate /multicycle_tb/KEY
-add wave -noupdate /multicycle_tb/SW
-add wave -noupdate -divider {multicycle.v outputs}
-add wave -noupdate /multicycle_tb/LEDG
-add wave -noupdate /multicycle_tb/LEDR
-add wave -noupdate /multicycle_tb/HEX0
-add wave -noupdate /multicycle_tb/HEX1
-add wave -noupdate /multicycle_tb/HEX2
-add wave -noupdate /multicycle_tb/HEX3
-add wave -noupdate /multicycle_tb/HEX4
-add wave -noupdate /multicycle_tb/HEX5
-add wave -noupdate /multicycle_tb/HEX6
-add wave -noupdate /multicycle_tb/HEX7
+add wave -noupdate -divider {pipeline.v inputs}
+add wave -noupdate /pipeline_tb/KEY
+add wave -noupdate /pipeline_tb/SW
+add wave -noupdate -divider {pipeline.v outputs}
+add wave -noupdate /pipeline_tb/LEDG
+add wave -noupdate /pipeline_tb/LEDR
+add wave -noupdate /pipeline_tb/HEX0
+add wave -noupdate /pipeline_tb/HEX1
+add wave -noupdate /pipeline_tb/HEX2
+add wave -noupdate /pipeline_tb/HEX3
+add wave -noupdate /pipeline_tb/HEX4
+add wave -noupdate /pipeline_tb/HEX5
+add wave -noupdate /pipeline_tb/HEX6
+add wave -noupdate /pipeline_tb/HEX7
 TreeUpdate [SetDefaultTree]
 WaveRestoreCursors {{Cursor 1} {2500 ns} 0}
 configure wave -namecolwidth 227

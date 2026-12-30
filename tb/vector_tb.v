@@ -28,7 +28,7 @@ module vector_tb;
 	); // one instance of the processor
 
 	assign KEY[1] = clock;      // your design uses KEY[1] as its clock
-	assign KEY[0] = ~reset;     // KEY active low on board. board buttons are active-low, and multicycle.v inverts it back
+	assign KEY[0] = ~reset;     // KEY active low on board. board buttons are active-low, and pipeline.v inverts it back
 	assign SW[4:0] = 5'b00000;  // switches all off
 
 	parameter MAX_CYCLES = 2000;   // give up if stop isn't reached by then
@@ -66,7 +66,7 @@ module vector_tb;
 		@(negedge clock);
 
 		if (cycles >= MAX_CYCLES) begin
-			$display("FAIL: timed out after %0d cycles (stop was never reached), PC = %h", cycles, DUT.PCwire);
+			$display("FAIL: timed out after %0d cycles (stop was never reached), PC = %h", cycles, DUT.PC_out);
 			errors = errors + 1;
 		end
 

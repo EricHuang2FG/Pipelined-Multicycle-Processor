@@ -1,13 +1,6 @@
 `timescale 1ns / 100ps
-////////////////////////////////////
-// File: multicycle_tb.v
-// Multicycle processor testbench
-// R.Willenberg
-// Oct 5, 2012
-////////////////////////////////////
 
-
-module multicycle_tb;
+module pipeline_tb;
 
 	wire	[6:0] HEX0, HEX1, HEX2, HEX3;
 	wire	[6:0] HEX4, HEX5, HEX6, HEX7;
@@ -20,9 +13,11 @@ module multicycle_tb;
 	reg reset; // active-low
 	reg clock;
 
-	multicycle DUT (
-		SW, KEY, HEX0, HEX1, HEX2, HEX3,
-		HEX4, HEX5, LEDR
+	pipeline DUT (
+		.KEY(KEY), .SW(SW),
+		.HEX0(HEX0), .HEX1(HEX1), .HEX2(HEX2),
+		.HEX3(HEX3), .HEX4(HEX4), .HEX5(HEX5),
+		.LEDR(LEDR)
 	);
 	
 	initial begin

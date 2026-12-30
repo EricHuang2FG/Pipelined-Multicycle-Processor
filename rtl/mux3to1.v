@@ -1,7 +1,7 @@
-module mux3to1_8bit (
-    input wire [7:0] data0x, data1x, data2x,
+module mux3to1 #(parameter WIDTH = 8) (
+    input wire [WIDTH - 1:0] data0x, data1x, data2x,
     input wire [1:0] sel,
-    output reg [7:0] result
+    output reg [WIDTH - 1:0] result
 );
     always @(*) begin
         case (sel)

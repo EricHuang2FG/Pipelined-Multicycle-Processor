@@ -16,54 +16,38 @@
 // VERSION		"Version 11.1 Build 259 01/25/2012 Service Pack 2 SJ Full Version"
 // CREATED		"Tue Oct 29 18:20:33 2013"
 
-module memory(
-	clock,
-	MemRead,
-	wren,
-	address,
-	address_pc,
-	data,
-	q,
-	q_pc
+module memory (
+	input wire clock, MemRead, wren,
+	input wire [7:0] address, address_pc, data,
+	output wire [7:0] q, q_pc
 );
 
+	wire	SYNTHESIZED_WIRE_0;
+	wire	[0:7] SYNTHESIZED_WIRE_1;
+	wire	[7:0] SYNTHESIZED_WIRE_2;
 
-input wire	clock;
-input wire	MemRead;
-input wire	wren;
-input wire	[7:0] address;
-input wire	[7:0] address_pc;
-input wire	[7:0] data;
-output wire	[7:0] q;
-output wire	[7:0] q_pc;
+	assign	SYNTHESIZED_WIRE_1 = 0;
 
-wire	SYNTHESIZED_WIRE_0;
-wire	[0:7] SYNTHESIZED_WIRE_1;
-wire	[7:0] SYNTHESIZED_WIRE_2;
+	DualMem	b2v_inst (
+		.wren_a(wren),
+		
+		.clock(SYNTHESIZED_WIRE_0),
+		.address_a(address),
+		.address_b(address_pc),
+		.data_a(data),
+		
+		.q_a(SYNTHESIZED_WIRE_2),
+		.q_b(q_pc)
+	);
 
-assign	SYNTHESIZED_WIRE_1 = 0;
-
-
-
-
-DualMem	b2v_inst(
-	.wren_a(wren),
-	
-	.clock(SYNTHESIZED_WIRE_0),
-	.address_a(address),
-	.address_b(address_pc),
-	.data_a(data),
-	
-	.q_a(SYNTHESIZED_WIRE_2),
-	.q_b(q_pc));
-
-assign	SYNTHESIZED_WIRE_0 =  ~clock;
+	assign	SYNTHESIZED_WIRE_0 = ~clock;
 
 
-mux2to1_8bit	b2v_inst3(
-	.sel(MemRead),
-	.data0x(SYNTHESIZED_WIRE_1),
-	.data1x(SYNTHESIZED_WIRE_2),
-	.result(q));
+	mux2to1 #(.WIDTH(8)) b2v_inst3 (
+		.sel(MemRead),
+		.data0x(SYNTHESIZED_WIRE_1),
+		.data1x(SYNTHESIZED_WIRE_2),
+		.result(q)
+	);
 
 endmodule
